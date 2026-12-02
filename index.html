@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141414">
+  <title>Cineplay — Seu cantinho de cinema</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="header">
+    <a class="logo" href="index.html" aria-label="Cineplay, início">
+      CINE<span>PLAY</span>.
+    </a>
+
+    <nav aria-label="Navegação principal">
+      <button class="nav-button active" data-page="home">
+        Início
+      </button>
+      <button class="nav-button" data-page="movies">
+        Filmes
+      </button>
+      <button class="nav-button" data-page="list">
+        Minha lista
+      </button>
+    </nav>
+
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input
+        id="search"
+        type="search"
+        placeholder="Buscar filmes..."
+        aria-label="Buscar filmes"
+      >
+    </label>
+
+    <span class="avatar" aria-label="Perfil visitante">C</span>
+  </header>
+
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+      <p class="eyebrow">HOJE É DIA DE CINEMA</p>
+      <p class="hero-category">Uma aventura para toda a família</p>
+
+      <h1 id="hero-title">RIO <span>2</span></h1>
+      <p class="hero-tagline">A AVENTURA GANHOU NOVAS ASAS.</p>
+
+      <div class="metadata">
+        <span class="recommendation">Escolhido para você</span>
+        <span>2014</span>
+        <span class="age">L</span>
+        <span>1h 41min</span>
+        <span class="quality">HD</span>
+      </div>
+
+      <p class="hero-description">
+        Blu, Jade e seus três filhotes trocam a cidade pela Amazônia.
+        Entre novos amigos, velhos rivais e muita música, essa família
+        vai descobrir que a maior aventura é estar junto.
+      </p>
+
+      <div class="actions">
+        <button class="button button-light" id="hero-details">
+          ⓘ Conhecer o filme
+        </button>
+        <button
+          class="button button-secondary"
+          id="hero-save"
+          aria-pressed="false"
+        >
+          + Minha lista
+        </button>
+      </div>
+    </div>
+
+    <span class="hero-label">EM DESTAQUE</span>
+  </section>
+
+  <main class="catalog" id="catalog">
+    <div class="section-heading">
+      <h2 id="catalog-title">Sua próxima sessão</h2>
+      <span id="movie-count" aria-live="polite"></span>
+    </div>
+
+    <div class="filters" aria-label="Filtrar por gênero">
+      <button class="filter active" data-genre="Todos" aria-pressed="true">
+        Todos
+      </button>
+      <button class="filter" data-genre="Animação" aria-pressed="false">
+        Animação
+      </button>
+      <button class="filter" data-genre="Aventura" aria-pressed="false">
+        Aventura
+      </button>
+      <button class="filter" data-genre="Romance" aria-pressed="false">
+        Romance
+      </button>
+      <button class="filter" data-genre="Ação" aria-pressed="false">
+        Ação
+      </button>
+      <button class="filter" data-genre="Comédia" aria-pressed="false">
+        Comédia
+      </button>
+    </div>
+
+    <div class="movie-grid" id="movie-grid"></div>
+
+    <p class="empty-state" id="empty-state" hidden>
+      Nenhum filme por aqui. Experimente outra busca ou adicione
+      um filme à sua lista.
+    </p>
+
+    <section class="banner">
+      <div>
+        <p class="eyebrow">UM FILME, MIL SENTIMENTOS</p>
+        <h2>Qual é o clima da sua próxima sessão?</h2>
+        <p>
+          Da aventura em família ao romance que fica na memória.
+          Encontre a sua história.
+        </p>
+      </div>
+      <button class="button button-secondary" id="find-movie">
+        Encontrar um filme →
+      </button>
+    </section>
+  </main>
+
+  <footer>
+    <a class="logo footer-logo" href="index.html">
+      CINE<span>PLAY</span>.
+    </a>
+    <p>Seu cantinho de cinema. Prepare a pipoca.</p>
+    <p>Catálogo demonstrativo · Sem reprodução de filmes</p>
+  </footer>
+
+  <dialog id="movie-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-cover">
+      <img id="dialog-poster" alt="">
+      <button
+        class="icon-button dialog-close"
+        id="close-dialog"
+        aria-label="Fechar detalhes"
+        autofocus
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="dialog-content">
+      <p class="eyebrow">CINEPLAY · FILMES</p>
+      <h2 id="dialog-title"></h2>
+      <p class="dialog-meta" id="dialog-meta"></p>
+      <p class="dialog-description" id="dialog-description"></p>
+      <p class="dialog-genres" id="dialog-genres"></p>
+
+      <div class="actions">
+        <a
+          class="button button-light"
+          id="trailer-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ▶ Buscar trailer
+        </a>
+        <button
+          class="button button-secondary"
+          id="dialog-save"
+          aria-pressed="false"
+        >
+          + Minha lista
+        </button>
+      </div>
+
+      <p class="disclaimer">
+        A busca de trailers abre o YouTube em outra aba.
+        Os filmes completos não estão disponíveis neste site.
+      </p>
+    </div>
+  </dialog>
+
+  <script>
+    const movies = [
+      {
+        id: "madagascar",
+        title: "Madagascar",
+        year: 2005,
+        duration: "1h 26min",
+        age: "L",
+        genres: ["Animação", "Comédia", "Aventura"],
+        description:
+          "Um leão, uma zebra, uma girafa e uma hipopótamo deixam " +
+          "o zoológico de Nova York e vão parar em uma ilha onde " +
+          "a vida é muito mais selvagem do que imaginavam."
+      },
+      {
+        id: "estrelas",
+        title: "A Culpa é das Estrelas",
+        year: 2014,
+        duration: "2h 6min",
+        age: "12",
+        genres: ["Romance", "Drama"],
+        description:
+          "Hazel e Gus se conhecem em um grupo de apoio e descobrem " +
+          "um amor extraordinário. Juntos, vivem uma história sobre " +
+          "sonhos, coragem e a beleza de cada instante."
+      },
+      {
+        id: "marvel",
+        title: "Os Vingadores",
+        year: 2012,
+        duration: "2h 23min",
+        age: "12",
+        genres: ["Ação", "Aventura", "Ficção científica"],
+        description:
+          "Uma ameaça coloca o planeta em perigo e os maiores heróis " +
+          "da Marvel precisam lutar juntos. Homem de Ferro, Thor, " +
+          "Capitão América e Hulk entram em ação."
+      },
+      {
+        id: "titans",
+        title: "Jovens Titãs em Ação! Nos Cinemas",
+        year: 2018,
+        duration: "1h 24min",
+        age: "L",
+        genres: ["Animação", "Comédia", "Ação"],
+        description:
+          "Robin sonha em estrelar seu próprio filme. Com os Jovens " +
+          "Titãs ao seu lado, ele parte para Hollywood em uma aventura " +
+          "cheia de música, humor e confusão."
+      },
+      {
+        id: "verao",
+        title: "Um Verão Inesquecível",
+        year: 2015,
+        duration: "1h 30min",
+        age: "10",
+        genres: ["Romance", "Comédia", "Musical"],
+        description:
+          "Três amigas aproveitam os últimos dias do verão antes de " +
+          "seguir caminhos diferentes. Entre música, sonhos e novas " +
+          "descobertas, elas fazem cada momento valer a pena."
+      },
+      {
+        id: "rio",
+        title: "Rio 2",
+        year: 2014,
+        duration: "1h 41min",
+        age: "L",
+        genres: ["Animação", "Aventura", "Comédia"],
+        description:
+          "Blu, Jade e seus três filhotes trocam a cidade pela Amazônia. " +
+          "Entre novos amigos, velhos rivais e muita música, essa " +
+          "família descobre que a maior aventura é estar junto."
+      }
+    ];
+
+    // Favoritos mantidos apenas enquanto a página estiver aberta.
+    const saved = new Set();
+
+    let currentPage = "home";
+    let currentGenre = "Todos";
+    let selectedMovie = null;
+    let previousFocus = null;
+
+    const grid = document.querySelector("#movie-grid");
+    const searchInput = document.querySelector("#search");
+    const dialog = document.querySelector("#movie-dialog");
+
+    function normalize(text) {
+      return text
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
+    function updateSaveButtons() {
+      const heroSaved = saved.has("rio");
+      const heroButton = document.querySelector("#hero-save");
+
+      heroButton.textContent = heroSaved
+        ? "✓ Na minha lista"
+        : "+ Minha lista";
+
+      heroButton.setAttribute("aria-pressed", String(heroSaved));
+
+      if (selectedMovie) {
+        const isSaved = saved.has(selectedMovie.id);
+        const dialogButton = document.querySelector("#dialog-save");
+
+        dialogButton.textContent = isSaved
+          ? "✓ Na minha lista"
+          : "+ Minha lista";
+
+        dialogButton.setAttribute("aria-pressed", String(isSaved));
+      }
+    }
+
+    function toggleSaved(id) {
+      const focusedCardId = document.activeElement?.dataset.save;
+
+      if (saved.has(id)) {
+        saved.delete(id);
+      } else {
+        saved.add(id);
+      }
+
+      renderMovies();
+      updateSaveButtons();
+
+      if (focusedCardId) {
+        const replacement = grid.querySelector(
+          `[data-save="${focusedCardId}"]`
+        );
+
+        const nextButton = grid.querySelector("button");
+        (replacement || nextButton || searchInput).focus();
+      }
+    }
+
+    function openMovie(id) {
+      selectedMovie = movies.find(movie => movie.id === id);
+
+      if (!selectedMovie) return;
+
+      previousFocus = document.activeElement;
+
+      document.querySelector("#dialog-title").textContent =
+        selectedMovie.title;
+
+      document.querySelector("#dialog-meta").textContent =
+        `${selectedMovie.year} · ${selectedMovie.age} · ` +
+        `${selectedMovie.duration} · HD`;
+
+      document.querySelector("#dialog-description").textContent =
+        selectedMovie.description;
+
+      document.querySelector("#dialog-genres").textContent =
+        `Gêneros: ${selectedMovie.genres.join(" · ")}`;
+
+      const poster = document.querySelector("#dialog-poster");
+      poster.hidden = false;
+      poster.src = `images/${selectedMovie.id}.jpg`;
+      poster.alt = `Pôster de ${selectedMovie.title}`;
+      poster.onerror = () => {
+        poster.hidden = true;
+      };
+
+      const trailerQuery = encodeURIComponent(
+        `${selectedMovie.title} ${selectedMovie.year} trailer oficial dublado`
+      );
+
+      document.querySelector("#trailer-link").href =
+        `https://www.youtube.com/results?search_query=${trailerQuery}`;
+
+      updateSaveButtons();
+      dialog.showModal();
+      document.body.classList.add("modal-open");
+    }
+
+    function renderMovies() {
+      const query = normalize(searchInput.value.trim());
+
+      const visibleMovies = movies.filter(movie => {
+        const matchesList =
+          currentPage !== "list" || saved.has(movie.id);
+
+        const matchesGenre =
+          currentGenre === "Todos" ||
+          movie.genres.includes(currentGenre);
+
+        const searchableText = normalize(
+          `${movie.title} ${movie.genres.join(" ")} ` +
+          `${movie.id === "marvel" ? "Marvel" : ""}`
+        );
+
+        return matchesList && matchesGenre &&
+          searchableText.includes(query);
+      });
+
+      grid.replaceChildren();
+
+      visibleMovies.forEach(movie => {
+        const card = document.createElement("article");
+        card.className = "movie-card";
+
+        // Os dados abaixo são definidos no próprio catálogo,
+        // sem conteúdo HTML enviado pelo usuário.
+        card.innerHTML = `
+          <div class="poster-wrapper">
+            <button
+              class="poster-button"
+              data-open="${movie.id}"
+              aria-label="Ver detalhes de ${movie.title}"
+            >
+              <span class="poster-fallback">${movie.title}</span>
+              <img
+                src="images/${movie.id}.jpg"
+                alt="Pôster de ${movie.title}"
+                loading="lazy"
+              >
+              <span class="poster-gradient"></span>
+              <span class="details-label">Ver detalhes ↗</span>
+            </button>
+
+            <button
+              class="icon-button save-button"
+              data-save="${movie.id}"
+              aria-label="${
+                saved.has(movie.id) ? "Remover da" : "Adicionar à"
+              } minha lista: ${movie.title}"
+              aria-pressed="${saved.has(movie.id)}"
+            >
+              ${saved.has(movie.id) ? "✓" : "+"}
+            </button>
+          </div>
+
+          <button class="movie-title" data-open="${movie.id}">
+            ${movie.title}
+          </button>
+
+          <p class="movie-meta">
+            <span>${movie.year}</span>
+            <span class="age-badge">${movie.age}</span>
+            <span>${movie.genres[0]}</span>
+          </p>
+        `;
+
+        card.querySelector("img").addEventListener("error", event => {
+          event.currentTarget.hidden = true;
+        });
+
+        grid.append(card);
+      });
+
+      document.querySelector("#movie-count").textContent =
+        `${visibleMovies.length} ${
+          visibleMovies.length === 1 ? "filme" : "filmes"
+        }`;
+
+      document.querySelector("#empty-state").hidden =
+        visibleMovies.length > 0;
+
+      document.querySelector("#catalog-title").textContent =
+        query
+          ? "Resultados da busca"
+          : currentPage === "list"
+            ? "Minha lista"
+            : currentPage === "movies"
+              ? "Explore o catálogo"
+              : "Sua próxima sessão";
+
+      const showHero =
+        currentPage === "home" && !query && currentGenre === "Todos";
+
+      document.querySelector("#hero").hidden = !showHero;
+      document.body.classList.toggle("browsing", !showHero);
+    }
+
+    document.querySelectorAll("[data-page]").forEach(button => {
+      button.addEventListener("click", () => {
+        currentPage = button.dataset.page;
+
+        document.querySelectorAll("[data-page]").forEach(item => {
+          item.classList.toggle("active", item === button);
+
+          if (item === button) {
+            item.setAttribute("aria-current", "page");
+          } else {
+            item.removeAttribute("aria-current");
+          }
+        });
+
+        renderMovies();
+      });
+    });
+
+    document.querySelectorAll("[data-genre]").forEach(button => {
+      button.addEventListener("click", () => {
+        currentGenre = button.dataset.genre;
+
+        document.querySelectorAll("[data-genre]").forEach(item => {
+          const active = item === button;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-pressed", String(active));
+        });
+
+        renderMovies();
+      });
+    });
+
+    grid.addEventListener("click", event => {
+      const openButton = event.target.closest("[data-open]");
+      const saveButton = event.target.closest("[data-save]");
+
+      if (openButton) openMovie(openButton.dataset.open);
+      if (saveButton) toggleSaved(saveButton.dataset.save);
+    });
+
+    searchInput.addEventListener("input", renderMovies);
+
+    document.querySelector("#hero-details").addEventListener(
+      "click",
+      () => openMovie("rio")
+    );
+
+    document.querySelector("#hero-save").addEventListener(
+      "click",
+      () => toggleSaved("rio")
+    );
+
+    document.querySelector("#dialog-save").addEventListener(
+      "click",
+      () => {
+        if (selectedMovie) toggleSaved(selectedMovie.id);
+      }
+    );
+
+    document.querySelector("#close-dialog").addEventListener(
+      "click",
+      () => dialog.close()
+    );
+
+    dialog.addEventListener("click", event => {
+      if (event.target !== dialog) return;
+
+      const bounds = dialog.getBoundingClientRect();
+      const outside =
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom;
+
+      if (outside) dialog.close();
+    });
+
+    dialog.addEventListener("close", () => {
+      document.body.classList.remove("modal-open");
+
+      if (previousFocus?.isConnected) {
+        previousFocus.focus();
+      } else {
+        searchInput.focus();
+      }
+    });
+
+    document.querySelector("#find-movie").addEventListener(
+      "click",
+      () => {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        searchInput.focus();
+      }
+    );
+
+    document.querySelector('[data-page="home"]').setAttribute(
+      "aria-current",
+      "page"
+    );
+
+    renderMovies();
+    updateSaveButtons();
+  </script>
+</body>
+</html>
